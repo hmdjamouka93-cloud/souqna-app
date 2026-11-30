@@ -91,7 +91,11 @@ class ChatService {
   }
 
   /// يجيب لستة المحادثات متع المستخدم الحالي
-  static Stream<QuerySnapshot> getMyChatsStream() {
+  static Stream<QuerySnapshot> getAllChatsStream() {
+        return _db.collection('chats').snapshots();
+      }
+
+      static Stream<QuerySnapshot> getMyChatsStream() {
     final user = AuthService.currentUser;
     if (user == null) return const Stream.empty();
     

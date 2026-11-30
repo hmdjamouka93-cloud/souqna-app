@@ -8,7 +8,9 @@ import '../services/chat_service.dart';
 import 'chat_room_screen.dart';
 
 class ChatsListScreen extends StatelessWidget {
-  const ChatsListScreen({super.key});
+  final bool isAdminView;
+  const ChatsListScreen({super.key, this.isAdminView = false});
+  
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,7 @@ class ChatsListScreen extends StatelessWidget {
           ),
         ),
         body: StreamBuilder<QuerySnapshot>(
-          stream: ChatService.getMyChatsStream(),
+          stream: isAdminView ? ChatService.getAllChatsStream() : ChatService.getMyChatsStream(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const Center(child: CircularProgressIndicator(color: AppColors.accent));
