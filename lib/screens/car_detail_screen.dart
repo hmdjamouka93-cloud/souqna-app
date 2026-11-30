@@ -116,9 +116,9 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
       }
     } catch (e) {
       if (!mounted) return;
-        debugPrint('FAVORITES_ERROR: ' + e.toString());
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: ' + e.toString())),
+          SnackBar(content: Text(LanguageService.tr('failed_try_again'))),
         );
     }
   }
