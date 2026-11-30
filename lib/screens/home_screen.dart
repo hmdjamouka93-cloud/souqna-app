@@ -868,6 +868,7 @@ class HomeScreenState extends State<HomeScreen> {
   }
 
   void navigateToCategory(BuildContext context, String name) {
+    if (ModalRoute.of(context)?.isCurrent != true) return;
     if (name == 'سيارات') {
       Navigator.push(context, MaterialPageRoute(builder: (context) => const CarsScreen()));
     } else if (name == 'حافلات') {
