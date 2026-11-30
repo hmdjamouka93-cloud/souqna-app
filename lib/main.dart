@@ -17,6 +17,7 @@ import 'screens/post_ad_chooser_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  await NotificationService.init();
   await ThemeService.init();
   await LanguageService.init();
   await LocationService.preload();

@@ -1,7 +1,10 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'order_service.dart';
 import 'language_service.dart';
+import 'auth_service.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
@@ -9,26 +12,48 @@ class NotificationService {
   static Future<void> init() async {
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
     const initSettings = InitializationSettings(android: androidSettings);
-    await _plugin.initialize(initSettings);
+    
+    await _plugin.initialize(
+      settings: initSettings,
+      onDidReceiveNotificationResponse: (details) {},
+    );
 
-    // طلب إذن الإشعارات لأندرويد 13+
-    final androidImpl = _plugin.resolvePlatformSpecificImplementation<
-        AndroidFlutterLocalNotificationsPlugin>();
+    final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     if (androidImpl != null) {
       await androidImpl.requestNotificationsPermission();
     }
+
+    // === Firebase Cloud Messaging Init ===
+    final fcm = FirebaseMessaging.instance;
+    await fcm.requestPermission(alert: true, badge: true, sound: true);
+    
+    final token = await fcm.getToken();
+    if (token != null && AuthService.currentUser != null) {
+      await FirebaseFirestore.instance.collection('users').doc(AuthService.currentUser!.uid).set(
+        {'fcmToken': token}, SetOptions(merge: true)
+      );
+    }
+
+    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+      final notif = message.notification;
+      if (notif != null) {
+        showNotification(notif.hashCode, notif.title ?? '', notif.body ?? '');
+      }
+    });
   }
 
   static Future<void> showNotification(int id, String title, String body) async {
     const androidDetails = AndroidNotificationDetails(
-      'orders_channel',
-      'إشعارات الطلبات',
-      channelDescription: 'إشعارات حالة الطلبات',
-      importance: Importance.max,
-      priority: Priority.high,
+      'high_importance_channel', 'High Importance Notifications',
+      importance: Importance.max, priority: Priority.high,
     );
     const details = NotificationDetails(android: androidDetails);
-    await _plugin.show(id, title, body, details);
+    await _plugin.show(
+      id: id, 
+      title: title, 
+      body: body, 
+      notificationDetails: details
+    );
   }
 
   static Future<void> checkOrderStatusChanges() async {
@@ -40,11 +65,10 @@ class NotificationService {
         final id = order['id'];
         final currentStatus = order['status'];
         final productName = order['productName'];
-        
+
         final lastStatus = prefs.getString('order_status_$id');
 
         if (lastStatus != null && lastStatus != currentStatus) {
-          // Status changed!
           String body = '';
           if (currentStatus == 'confirmed') {
             body = '${LanguageService.trCategory('تم تأكيد طلبك:')} $productName';
@@ -62,8 +86,6 @@ class NotificationService {
             );
           }
         }
-        
-        // Always update to the latest status
         await prefs.setString('order_status_$id', currentStatus);
       }
     } catch (e) {
