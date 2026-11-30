@@ -237,6 +237,9 @@ class _BrandChooserScreenState extends State<BrandChooserScreen> {
     if (rawName.contains('ايفون') || rawName.contains('شاومي') || rawName.contains('هواوي') || rawName.contains('ايباد') || rawName.contains('اخرى') || rawName.contains('iPhone') || rawName.contains('Xiaomi') || rawName.contains('Huawei') || rawName.contains('iPad') || rawName.contains('Other')) {
       imgPadding = 42.0;
     }
+    if (rawName.contains('فورتينغ') || rawName.contains('دونغ')) {
+      imgPadding = 12.0;
+    }
     String displayName = brandName;
     if (displayName.contains('سيارات أخرى') || displayName.contains('سيارات اخري')) displayName = 'Other Cars';
 
