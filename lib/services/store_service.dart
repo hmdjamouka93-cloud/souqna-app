@@ -155,7 +155,7 @@ class StoreService {
           'daira': (x['daira'] ?? '').toString(),
             'categoryName': (x['categoryName'] ?? '').toString(),
         };
-      }).toList();
+      }).toList()..shuffle();
     } catch (_) {
       return [];
     }

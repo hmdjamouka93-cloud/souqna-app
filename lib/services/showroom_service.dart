@@ -110,7 +110,7 @@ class ShowroomService {
           'phone': (x['phone'] ?? '').toString(),
           'logo': (x['logo'] ?? '').toString(),
         };
-      }).toList();
+      }).toList()..shuffle();
     } catch (_) {
       return [];
     }
