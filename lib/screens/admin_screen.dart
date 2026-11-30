@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'send_notification_screen.dart';
 import 'category_management_screen.dart';
 import 'user_management_screen.dart';
 import 'chats_list_screen.dart';
@@ -40,6 +41,9 @@ class AdminScreen extends StatelessWidget {
             _menuCard(Icons.restore, LanguageService.trCategory('استرجاع'), LanguageService.trCategory('استرجاع متجر أو بروفايل محذوف'), () {}),
             _menuCard(Icons.chat, LanguageService.trCategory('الرسائل'), LanguageService.trCategory('مراقبة المحادثات'), () {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatsListScreen(isAdminView: true)));
+    }),
+    _menuCard(Icons.notifications_active, LanguageService.trCategory('إرسال إشعار'), LanguageService.trCategory('إرسال إشعار لكل المستخدمين'), () {
+      Navigator.push(context, MaterialPageRoute(builder: (_) => const SendNotificationScreen()));
     }),
     _menuCard(Icons.category, LanguageService.trCategory('إدارة الأقسام'), LanguageService.trCategory('تعديل وحذف الأقسام والصور'), () {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoryManagementScreen()));
