@@ -2,6 +2,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'order_service.dart';
 import 'language_service.dart';
 import 'auth_service.dart';
@@ -39,6 +40,16 @@ class NotificationService {
         );
       }
 
+      FirebaseAuth.instance.authStateChanges().listen((user) {
+        if (user != null) {
+          _saveToken();
+        }
+      });
+
+      FirebaseMessaging.instance.onTokenRefresh.listen((newToken) {
+        _saveToken();
+      });
+
       FirebaseMessaging.onMessage.listen((RemoteMessage message) {
         final notif = message.notification;
         if (notif != null) {
@@ -62,6 +73,19 @@ class NotificationService {
       body: body, 
       notificationDetails: details
     );
+  }
+
+  static Future<void> _saveToken() async {
+    try {
+      final token = await FirebaseMessaging.instance.getToken();
+      if (token != null && AuthService.currentUser != null) {
+        await FirebaseFirestore.instance.collection('users').doc(AuthService.currentUser!.uid).set(
+          {'fcmToken': token}, SetOptions(merge: true)
+        );
+      }
+    } catch (e) {
+      print('Error saving token: $e');
+    }
   }
 
   static Future<void> checkOrderStatusChanges() async {
