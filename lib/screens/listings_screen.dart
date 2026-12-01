@@ -65,20 +65,36 @@ class _ListingsScreenState extends State<ListingsScreen> {
           'views': (x['views'] ?? 0) as int,
           'storeName': (x['storeName'] ?? '').toString(),
           'isPro': (x['isPro'] ?? false) as bool,
+              'isVip': (x['isVip'] ?? false) as bool,
+              'vipExpiresAt': x['vipExpiresAt'],
+              'vipPackage': (x['vipPackage'] ?? '').toString(),
           'details': x['details'],
           'createdAt': x['createdAt'],
         };
       }).toList();
 
-      // ترتيب أولي حسب الأحدث
-      list.sort((a, b) {
-        final ta = a['createdAt'] as Timestamp?;
-        final tb = b['createdAt'] as Timestamp?;
-        if (ta == null && tb == null) return 0;
-        if (ta == null) return 1;
-        if (tb == null) return -1;
-        return tb.compareTo(ta);
-      });
+      // ترتيب: VIP أولاً (الأقرب انتهاءً)، ثم غير VIP حسب الأحدث
+    final now = DateTime.now();
+    bool isVipActive(Map<String,dynamic> m) {
+      if (m['isVip'] != true) return false;
+      final e = m['vipExpiresAt'];
+      if (e is Timestamp) return e.toDate().isAfter(now);
+      return false;
+    }
+    list.sort((a, b) {
+      final va = isVipActive(a); final vb = isVipActive(b);
+      if (va != vb) return va ? -1 : 1;
+      if (va && vb) {
+        final ea=(a['vipExpiresAt'] as Timestamp).toDate();
+        final eb=(b['vipExpiresAt'] as Timestamp).toDate();
+        return ea.compareTo(eb);
+      }
+      final ta=a['createdAt'] as Timestamp?; final tb=b['createdAt'] as Timestamp?;
+      if (ta==null && tb==null) return 0;
+      if (ta==null) return 1;
+      if (tb==null) return -1;
+      return tb.compareTo(ta);
+    });
 
       if (!mounted) return;
       setState(() {
@@ -353,7 +369,20 @@ class _ListingsScreenState extends State<ListingsScreen> {
       ),
     ];
 
-    for (int i = 0; i < _items.length; i += chunkSize) {
+    // VIP heroes (أول 3)
+    int vipHeroCount = 0;
+    final nowTs = DateTime.now();
+    for (int i = 0; i < _items.length && vipHeroCount < 3; i++) {
+      final m = _items[i];
+      if (m['isVip'] != true) break;
+      final e = m['vipExpiresAt'];
+      if (e is Timestamp && e.toDate().isAfter(nowTs)) { vipHeroCount++; } else { break; }
+    }
+    for (int i = 0; i < vipHeroCount; i++) {
+      slivers.add(SliverToBoxAdapter(child: _vipHeroCard(_items[i])));
+    }
+
+    for (int i = vipHeroCount; i < _items.length; i += chunkSize) {
       final int end =
           (i + chunkSize < _items.length) ? i + chunkSize : _items.length;
       final int count = end - i;
@@ -393,6 +422,62 @@ class _ListingsScreenState extends State<ListingsScreen> {
     );
   }
 
+  Widget _vipHeroCard(Map<String, dynamic> item) {
+    final images = (item['images'] as List<String>?) ?? [];
+    final img = images.isNotEmpty ? images.first : '';
+    final title = (item['title'] ?? '').toString();
+    final price = item['price'] ?? 0;
+    final store = (item['storeName'] ?? '').toString();
+    return GestureDetector(
+      onTap: () => _openDetail(item),
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        height: 200,
+        decoration: BoxDecoration(
+          color: AppColors.card,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: Colors.amber, width: 2),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            img.isEmpty
+                ? Container(color: AppColors.card, child: const Icon(Icons.directions_car, color: Colors.grey, size: 60))
+                : CachedNetworkImage(imageUrl: img, fit: BoxFit.cover),
+            Container(decoration: BoxDecoration(gradient: LinearGradient(
+              begin: Alignment.topCenter, end: Alignment.bottomCenter,
+              colors: [Colors.transparent, Colors.black.withValues(alpha: 0.8)]))),
+            Positioned(top: 10, left: 10,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(20)),
+                child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.star, color: Colors.white, size: 14),
+                  SizedBox(width: 4),
+                  Text('VIP', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                ]),
+              ),
+            ),
+            Positioned(bottom: 10, left: 12, right: 12,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Row(children: [
+                  Text('$price دج', style: const TextStyle(color: Colors.amber, fontSize: 15, fontWeight: FontWeight.bold)),
+                  const Spacer(),
+                  if (store.isNotEmpty) Flexible(child: Text(store, maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12))),
+                ]),
+              ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _listingCard(Map<String, dynamic> item) {
     final images = item['images'] as List<String>;
     final img = images.isNotEmpty ? images.first : '';
@@ -427,7 +512,20 @@ class _ListingsScreenState extends State<ListingsScreen> {
                                 color: AppColors.textSecondary.withValues(alpha: 0.24), size: 40),
                           ),
                         ),
-                  if (item['isPro'] == true &&
+                  if (item['isVip'] == true && item['vipExpiresAt'] is Timestamp && (item['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
+                  Positioned(
+                    top: 6, left: 6,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(6)),
+                      child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                        Icon(Icons.star, color: Colors.white, size: 10),
+                        SizedBox(width: 2),
+                        Text('VIP', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                      ]),
+                    ),
+                  ),
+                if (item['isPro'] == true &&
                       (item['storeName'] ?? '').toString().isNotEmpty)
                     Positioned(
                       top: 6,
