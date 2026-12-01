@@ -10,36 +10,44 @@ class NotificationService {
   static final FlutterLocalNotificationsPlugin _plugin = FlutterLocalNotificationsPlugin();
 
   static Future<void> init() async {
-    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
-    const initSettings = InitializationSettings(android: androidSettings);
-    
-    await _plugin.initialize(
-      settings: initSettings,
-      onDidReceiveNotificationResponse: (details) {},
-    );
+    try {
+      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const initSettings = InitializationSettings(android: androidSettings);
+      
+      await _plugin.initialize(
+        settings: initSettings,
+        onDidReceiveNotificationResponse: (details) {},
+      );
 
-    final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
-    if (androidImpl != null) {
-      await androidImpl.requestNotificationsPermission();
+      final androidImpl = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      if (androidImpl != null) {
+        await androidImpl.requestNotificationsPermission();
+      }
+    } catch (e) {
+      print('Local Notifications init error: $e');
     }
 
     // === Firebase Cloud Messaging Init ===
-    final fcm = FirebaseMessaging.instance;
-    await fcm.requestPermission(alert: true, badge: true, sound: true);
-    
-    final token = await fcm.getToken();
-    if (token != null && AuthService.currentUser != null) {
-      await FirebaseFirestore.instance.collection('users').doc(AuthService.currentUser!.uid).set(
-        {'fcmToken': token}, SetOptions(merge: true)
-      );
-    }
-
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      final notif = message.notification;
-      if (notif != null) {
-        showNotification(notif.hashCode, notif.title ?? '', notif.body ?? '');
+    try {
+      final fcm = FirebaseMessaging.instance;
+      await fcm.requestPermission(alert: true, badge: true, sound: true);
+      
+      final token = await fcm.getToken();
+      if (token != null && AuthService.currentUser != null) {
+        await FirebaseFirestore.instance.collection('users').doc(AuthService.currentUser!.uid).set(
+          {'fcmToken': token}, SetOptions(merge: true)
+        );
       }
-    });
+
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        final notif = message.notification;
+        if (notif != null) {
+          showNotification(notif.hashCode, notif.title ?? '', notif.body ?? '');
+        }
+      });
+    } catch (e) {
+      print('FCM init error: $e');
+    }
   }
 
   static Future<void> showNotification(int id, String title, String body) async {
