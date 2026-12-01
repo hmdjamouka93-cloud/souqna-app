@@ -11,7 +11,7 @@ class FirestoreNotificationService {
 
     final snapshot = await _db
         .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
+        .where('userId', whereIn: [user.uid, 'all'])
         .get();
 
     final list = snapshot.docs.map((doc) {
@@ -37,7 +37,7 @@ class FirestoreNotificationService {
 
     final snapshot = await _db
         .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
+        .where('userId', whereIn: [user.uid, 'all'])
         .where('isRead', isEqualTo: false)
         .get();
 
@@ -54,7 +54,7 @@ class FirestoreNotificationService {
 
     final snapshot = await _db
         .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
+        .where('userId', whereIn: [user.uid, 'all'])
         .where('isRead', isEqualTo: false)
         .get();
 
@@ -71,7 +71,7 @@ class FirestoreNotificationService {
 
     return _db
         .collection('notifications')
-        .where('userId', isEqualTo: user.uid)
+        .where('userId', whereIn: [user.uid, 'all'])
         .where('isRead', isEqualTo: false)
         .snapshots()
         .map((snapshot) => snapshot.docs.length);
