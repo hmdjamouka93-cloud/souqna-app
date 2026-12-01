@@ -57,7 +57,8 @@ class VipManagementScreen extends StatelessWidget {
                     value: isVip,
                     activeColor: AppColors.accent,
                     onChanged: (val) async {
-                      await doc.reference.update({'isVip': val});
+                      final data = val ? {'isVip': true, 'vipPackage': '7d', 'vipExpiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(days: 7)))} : {'isVip': false, 'vipExpiresAt': null};
+                      await doc.reference.update(data);
                     },
                   ),
                 );
