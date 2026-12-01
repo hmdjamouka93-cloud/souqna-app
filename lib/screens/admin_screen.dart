@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'vip_management_screen.dart';
+import 'restore_screen.dart';
 import 'send_notification_screen.dart';
 import 'category_management_screen.dart';
 import 'user_management_screen.dart';
@@ -38,7 +40,7 @@ class AdminScreen extends StatelessWidget {
             _menuCard(Icons.block, LanguageService.trCategory('الحظر'), LanguageService.trCategory('حظر مستخدمين أو متاجر'), () {
               Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminBlockScreen()));
             }),
-            _menuCard(Icons.restore, LanguageService.trCategory('استرجاع'), LanguageService.trCategory('استرجاع متجر أو بروفايل محذوف'), () {}),
+            _menuCard(Icons.restore, LanguageService.trCategory('استرجاع'), LanguageService.trCategory('استرجاع متجر أو بروفايل محذوف'), () { Navigator.push(context, MaterialPageRoute(builder: (_) => const RestoreScreen())); }),
             _menuCard(Icons.chat, LanguageService.trCategory('الرسائل'), LanguageService.trCategory('مراقبة المحادثات'), () {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const ChatsListScreen(isAdminView: true)));
     }),
@@ -51,7 +53,7 @@ class AdminScreen extends StatelessWidget {
     _menuCard(Icons.people, LanguageService.trCategory('إدارة المستخدمين'), LanguageService.trCategory('عرض وإدارة حسابات المستخدمين'), () {
       Navigator.push(context, MaterialPageRoute(builder: (_) => const UserManagementScreen()));
     }),
-    _menuCard(Icons.star, LanguageService.trCategory('إدارة VIP'), LanguageService.trCategory('ترقية إعلانات لمدة معينة'), () {}),
+    _menuCard(Icons.star, LanguageService.trCategory('إدارة VIP'), LanguageService.trCategory('ترقية إعلانات لمدة معينة'), () { Navigator.push(context, MaterialPageRoute(builder: (_) => const VipManagementScreen())); }),
           ],
         ),
       ),
