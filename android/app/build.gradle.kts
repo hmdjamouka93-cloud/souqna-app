@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.example.souqna_app"
-    compileSdk = 34
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
