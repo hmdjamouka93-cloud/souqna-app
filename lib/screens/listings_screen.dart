@@ -26,6 +26,7 @@ class ListingsScreen extends StatefulWidget {
 class _ListingsScreenState extends State<ListingsScreen> {
   bool _loading = true;
   List<Map<String, dynamic>> _items = [];
+  bool _vipEnabled = false;
   List<Map<String, dynamic>> _allItems = [];
   String _sortBy = 'newest';
   double? _minPrice;
@@ -39,6 +40,8 @@ class _ListingsScreenState extends State<ListingsScreen> {
 
   Future<void> _load() async {
     try {
+      final vipSnap = await FirebaseFirestore.instance.collection('app_settings').doc('vip').get();
+      _vipEnabled = (vipSnap.data()?['enabled'] ?? false) == true;
       final query = (widget.subCategoryId.isEmpty ||
               widget.subCategoryId == 'جميع الإعلانات' ||
               widget.subCategoryId == '__all__')
@@ -76,6 +79,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
       // ترتيب: VIP أولاً (الأقرب انتهاءً)، ثم غير VIP حسب الأحدث
     final now = DateTime.now();
     bool isVipActive(Map<String,dynamic> m) {
+      if (!_vipEnabled) return false;
       if (m['isVip'] != true) return false;
       final e = m['vipExpiresAt'];
       if (e is Timestamp) return e.toDate().isAfter(now);
@@ -372,7 +376,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
     // VIP heroes (أول 3)
     int vipHeroCount = 0;
     final nowTs = DateTime.now();
-    for (int i = 0; i < _items.length && vipHeroCount < 3; i++) {
+    for (int i = 0; i < _items.length && vipHeroCount < 3 && _vipEnabled; i++) {
       final m = _items[i];
       if (m['isVip'] != true) break;
       final e = m['vipExpiresAt'];
@@ -512,7 +516,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
                                 color: AppColors.textSecondary.withValues(alpha: 0.24), size: 40),
                           ),
                         ),
-                  if (item['isVip'] == true && item['vipExpiresAt'] is Timestamp && (item['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
+                  if (_vipEnabled && item['isVip'] == true && item['vipExpiresAt'] is Timestamp && (item['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
                   Positioned(
                     top: 6, left: 6,
                     child: Container(

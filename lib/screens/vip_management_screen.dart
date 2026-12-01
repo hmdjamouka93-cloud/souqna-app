@@ -15,7 +15,24 @@ class VipManagementScreen extends StatelessWidget {
           backgroundColor: AppColors.card,
           title: Text(LanguageService.trCategory('إدارة VIP'), style: TextStyle(color: AppColors.textPrimary)),
         ),
-        body: StreamBuilder<QuerySnapshot>(
+        body: Column(children: [
+        StreamBuilder<DocumentSnapshot>(
+          stream: FirebaseFirestore.instance.collection('app_settings').doc('vip').snapshots(),
+          builder: (context, snap) {
+            final enabled = (snap.data?.data() as Map<String,dynamic>?)?['enabled'] == true;
+            return SwitchListTile(
+              title: Text(LanguageService.trCategory('تفعيل خاصية VIP في التطبيق'), style: TextStyle(color: AppColors.textPrimary)),
+              subtitle: Text(enabled ? 'مفعلة' : 'مخفية', style: TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+              value: enabled,
+              activeColor: AppColors.accent,
+              onChanged: (v) async {
+                await FirebaseFirestore.instance.collection('app_settings').doc('vip').set({'enabled': v}, SetOptions(merge: true));
+              },
+            );
+          },
+        ),
+        const Divider(height: 1),
+        Expanded(child: StreamBuilder<QuerySnapshot>(
           stream: FirebaseFirestore.instance.collection('listings').orderBy('createdAt', descending: true).limit(50).snapshots(),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
@@ -48,6 +65,8 @@ class VipManagementScreen extends StatelessWidget {
             );
           },
         ),
+      ),
+      ]),
       ),
     );
   }
