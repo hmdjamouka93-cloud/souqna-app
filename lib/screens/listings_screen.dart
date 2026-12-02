@@ -112,6 +112,14 @@ class _ListingsScreenState extends State<ListingsScreen> {
     }
   }
 
+  bool _isVipItem(Map<String, dynamic> m) {
+    if (!_vipEnabled) return false;
+    if (m['isVip'] != true) return false;
+    final e = m['vipExpiresAt'];
+    if (e is Timestamp) return e.toDate().isAfter(DateTime.now());
+    return false;
+  }
+
   void _applyFilters() {
     List<Map<String, dynamic>> filtered = List.from(_allItems);
 
@@ -149,7 +157,18 @@ class _ListingsScreenState extends State<ListingsScreen> {
     }
 
     setState(() {
-      _items = filtered;
+      // VIP دايماً فوق (الأقرب انتهاءً)، ثم الباقي حسب الفلتر
+    filtered.sort((a, b) {
+      final va = _isVipItem(a); final vb = _isVipItem(b);
+      if (va != vb) return va ? -1 : 1;
+      if (va && vb) {
+        final ea = (a['vipExpiresAt'] as Timestamp).toDate();
+        final eb = (b['vipExpiresAt'] as Timestamp).toDate();
+        return ea.compareTo(eb);
+      }
+      return 0;
+    });
+    _items = filtered;
     });
   }
 
