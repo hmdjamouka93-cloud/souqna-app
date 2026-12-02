@@ -326,6 +326,20 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
               style:  TextStyle(color: AppColors.textPrimary, fontSize: 18,
                   fontWeight: FontWeight.bold)),
           const SizedBox(height: 6),
+          if (_vipEnabled && widget.ad['isVip'] == true && widget.ad['vipExpiresAt'] is Timestamp && (widget.ad['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
+            Container(
+              margin: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(20)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.star, color: Colors.white, size: 14),
+                const SizedBox(width: 4),
+                Text(
+                  'VIP — باقي ' + (widget.ad['vipExpiresAt'] as Timestamp).toDate().difference(DateTime.now()).inDays.toString() + ' أيام',
+                  style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+              ]),
+            ),
           if (_location.isNotEmpty)
             Row(
               children: [
