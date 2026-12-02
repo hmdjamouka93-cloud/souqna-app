@@ -97,9 +97,9 @@ class ClothingSubscreen extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (_) => ListingsScreen(
-                              subCategoryId: catName,
+                              subCategoryId: '__all__',
                               brandName: '',
-                              categoryName: catName,
+                              categoryName: categoryName,
                             ),
                           ),
                         );
