@@ -15,12 +15,16 @@ class SearchScreen extends StatefulWidget {
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchCtrl = TextEditingController();
   bool _loading = true;
+  bool _vipEnabled = false;
   List<Map<String, dynamic>> _allItems = [];
   List<Map<String, dynamic>> _filteredItems = [];
 
   @override
   void initState() {
     super.initState();
+    FirebaseFirestore.instance.collection('app_settings').doc('vip').get().then((s){
+      if (mounted) setState(() => _vipEnabled = (s.data()?['enabled'] ?? false) == true);
+    });
     _loadAllListings();
   }
 
@@ -39,6 +43,8 @@ class _SearchScreenState extends State<SearchScreen> {
           'userId': (x['userId'] ?? '').toString(),
           'storeName': (x['storeName'] ?? '').toString(),
           'isPro': (x['isPro'] ?? false) as bool,
+          'isVip': (x['isVip'] ?? false) as bool,
+          'vipExpiresAt': x['vipExpiresAt'],
           'details': x['details'],
         };
       }).toList();
@@ -67,7 +73,20 @@ class _SearchScreenState extends State<SearchScreen> {
       final loc = (item['location'] ?? '').toString().toLowerCase();
       return title.contains(q) || desc.contains(q) || loc.contains(q);
     }).toList();
+    results.sort((a, b) {
+      final va = _isVipActive(a); final vb = _isVipActive(b);
+      if (va != vb) return va ? -1 : 1;
+      return 0;
+    });
     setState(() => _filteredItems = results);
+  }
+
+  bool _isVipActive(Map<String, dynamic> m) {
+    if (!_vipEnabled) return false;
+    if (m['isVip'] != true) return false;
+    final e = m['vipExpiresAt'];
+    if (e is Timestamp) return e.toDate().isAfter(DateTime.now());
+    return false;
   }
 
   void _openDetail(Map<String, dynamic> item) {
