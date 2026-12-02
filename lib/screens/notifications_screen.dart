@@ -100,7 +100,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       onTap: () async {
                         if (!isRead) {
                           await FirestoreNotificationService.markAsRead(n['id']);
-                          _load();
+                          if (mounted) setState(() => n['isRead'] = true);
+
                         }
                       },
                       child: Container(

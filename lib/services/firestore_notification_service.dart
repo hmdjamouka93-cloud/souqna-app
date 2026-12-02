@@ -20,10 +20,19 @@ class FirestoreNotificationService {
         .where('userId', isEqualTo: 'all')
         .get();
 
+    final userSnap = await _db.collection('users').doc(user.uid).get();
+    final readIds = (userSnap.data()?['readNotifIds'] as List?)?.cast<String>() ?? [];
+
     final list = <Map<String, dynamic>>[];
-    for (final doc in [...personal.docs, ...all.docs]) {
+    for (final doc in personal.docs) {
       final data = doc.data();
       data['id'] = doc.id;
+      list.add(data);
+    }
+    for (final doc in all.docs) {
+      final data = doc.data();
+      data['id'] = doc.id;
+      data['isRead'] = readIds.contains(doc.id);
       list.add(data);
     }
 
@@ -49,16 +58,28 @@ class FirestoreNotificationService {
     final all = await _db
         .collection('notifications')
         .where('userId', isEqualTo: 'all')
-        .where('isRead', isEqualTo: false)
         .get();
+    final userSnap = await _db.collection('users').doc(user.uid).get();
+    final readIds = (userSnap.data()?['readNotifIds'] as List?)?.cast<String>() ?? [];
+    final unreadAll = all.docs.where((d) => !readIds.contains(d.id)).length;
 
-    return personal.docs.length + all.docs.length;
+    return personal.docs.length + unreadAll;
   }
   static Future<void> markAsRead(String docId) async {
-    try {
-      await _db.collection('notifications').doc(docId).update({'isRead': true});
-    } catch (_) {
-      // تجاهل الخطأ لإشعارات 'all' (الـrules ما تسمحش للمستخدم يعدلها)
+    final user = _auth.currentUser;
+    if (user == null) return;
+    final doc = await _db.collection('notifications').doc(docId).get();
+    if (!doc.exists) return;
+    final data = doc.data()!;
+    if (data['userId'] == user.uid) {
+      try {
+        await _db.collection('notifications').doc(docId).update({'isRead': true});
+      } catch (_) {}
+    } else if (data['userId'] == 'all') {
+      await _db.collection('users').doc(user.uid).set(
+        {'readNotifIds': FieldValue.arrayUnion([docId])},
+        SetOptions(merge: true),
+      );
     }
   }
 
@@ -75,6 +96,18 @@ class FirestoreNotificationService {
       batch.update(doc.reference, {'isRead': true});
     }
     await batch.commit();
+
+    final all = await _db
+        .collection('notifications')
+        .where('userId', isEqualTo: 'all')
+        .get();
+    final ids = all.docs.map((d) => d.id).toList();
+    if (ids.isNotEmpty) {
+      await _db.collection('users').doc(user.uid).set(
+        {'readNotifIds': FieldValue.arrayUnion(ids)},
+        SetOptions(merge: true),
+      );
+    }
   }
 
   static Stream<int> unreadCountStream() {
@@ -84,11 +117,14 @@ class FirestoreNotificationService {
     final controller = StreamController<int>();
     StreamSubscription? sub1;
     StreamSubscription? sub2;
+    StreamSubscription? sub3;
     int count1 = 0;
-    int count2 = 0;
+    List<String> allIds = [];
+    List<String> readIds = [];
 
     void update() {
-      if (!controller.isClosed) controller.add(count1 + count2);
+      final unreadAll = allIds.where((id) => !readIds.contains(id)).length;
+      if (!controller.isClosed) controller.add(count1 + unreadAll);
     }
 
     sub1 = _db
@@ -96,24 +132,31 @@ class FirestoreNotificationService {
         .where('userId', isEqualTo: user.uid)
         .where('isRead', isEqualTo: false)
         .snapshots()
-        .listen((snap) {
-      count1 = snap.docs.length;
-      update();
-    }, onError: (e) => debugPrint('Err1: \$e'));
+        .listen((snap) { count1 = snap.docs.length; update(); },
+          onError: (e) => debugPrint('Err1: $e'));
 
     sub2 = _db
         .collection('notifications')
         .where('userId', isEqualTo: 'all')
-        .where('isRead', isEqualTo: false)
         .snapshots()
         .listen((snap) {
-      count2 = snap.docs.length;
-      update();
-    }, onError: (e) => debugPrint('Err2: \$e'));
+          allIds = snap.docs.map((d) => d.id).toList();
+          update();
+        }, onError: (e) => debugPrint('Err2: $e'));
+
+    sub3 = _db
+        .collection('users')
+        .doc(user.uid)
+        .snapshots()
+        .listen((snap) {
+          readIds = ((snap.data()?['readNotifIds'] as List?)?.cast<String>()) ?? [];
+          update();
+        }, onError: (e) => debugPrint('Err3: $e'));
 
     controller.onCancel = () {
       sub1?.cancel();
       sub2?.cancel();
+      sub3?.cancel();
     };
 
     return controller.stream;
