@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:share_plus/share_plus.dart';
 import '../main.dart';
+import 'vip_subscribe_screen.dart';
 import '../services/auth_service.dart';
 import '../services/chat_service.dart';
 import 'chat_room_screen.dart';
@@ -23,6 +24,7 @@ class CarDetailScreen extends StatefulWidget {
 
 class _CarDetailScreenState extends State<CarDetailScreen> {
   bool _isLiked = false;
+  bool _vipEnabled = false;
   int _likes = 0;
   int _currentPage = 0;
 
@@ -38,6 +40,9 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
   void initState() {
     super.initState();
     _loadLikes();
+    FirebaseFirestore.instance.collection('app_settings').doc('vip').get().then((s){
+      if (mounted) setState(() => _vipEnabled = (s.data()?['enabled'] ?? false) == true);
+    });
     ViewsService.trackView((widget.ad['id'] ?? '').toString());
   }
 
@@ -233,6 +238,13 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
                 color: AppColors.textPrimary, size: 22),
             onPressed: _editListing,
           ),
+                  if (_vipEnabled) IconButton(
+                    icon: const Icon(Icons.star, color: Colors.amber, size: 22),
+                    tooltip: "ترقية VIP",
+                    onPressed: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => VipSubscribeScreen(listing: widget.ad)));
+                    },
+                  ),
           IconButton(
             icon: const Icon(Icons.delete_outline,
                 color: Colors.redAccent, size: 22),
