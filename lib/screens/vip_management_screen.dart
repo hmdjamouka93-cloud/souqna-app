@@ -66,6 +66,25 @@ class VipManagementScreen extends StatelessWidget {
                               value: isVip,
                               activeColor: AppColors.accent,
                               onChanged: (val) async {
+                                if (val) {
+                                  final catName = (data['categoryName'] ?? '').toString();
+                                  if (catName.isNotEmpty) {
+                                    final vipSnap = await FirebaseFirestore.instance.collection('listings')
+                                        .where('categoryName', isEqualTo: catName)
+                                        .where('isVip', isEqualTo: true)
+                                        .get();
+                                    final now = DateTime.now();
+                                    int activeCount = 0;
+                                    for (var v in vipSnap.docs) {
+                                      final exp = v.data()['vipExpiresAt'];
+                                      if (exp is Timestamp && exp.toDate().isAfter(now)) activeCount++;
+                                    }
+                                    if (activeCount >= 10) {
+                                      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('وصلت للحد الأقصى: 10 إعلانات VIP في هذا القسم')));
+                                      return;
+                                    }
+                                  }
+                                }
                                 final d = val ? {'isVip': true, 'vipPackage': '7d', 'vipExpiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(days: 7)))} : {'isVip': false, 'vipExpiresAt': null};
                                 await doc.reference.update(d);
                               },

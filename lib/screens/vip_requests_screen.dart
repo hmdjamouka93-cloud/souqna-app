@@ -8,9 +8,32 @@ class VipRequestsScreen extends StatelessWidget {
 
   Future<void> _approve(BuildContext ctx, DocumentSnapshot req) async {
     final d = req.data() as Map<String, dynamic>;
+    final listingId = d['listingId'];
+    final listingRef = FirebaseFirestore.instance.collection('listings').doc(listingId);
+    final listingSnap = await listingRef.get();
+    if (!listingSnap.exists) return;
+
+    final catName = (listingSnap.data()?['categoryName'] ?? '').toString();
+    if (catName.isNotEmpty) {
+      final vipSnap = await FirebaseFirestore.instance.collection('listings')
+          .where('categoryName', isEqualTo: catName)
+          .where('isVip', isEqualTo: true)
+          .get();
+      final now = DateTime.now();
+      int activeCount = 0;
+      for (var v in vipSnap.docs) {
+        final exp = v.data()['vipExpiresAt'];
+        if (exp is Timestamp && exp.toDate().isAfter(now)) activeCount++;
+      }
+      if (activeCount >= 10) {
+        if (ctx.mounted) ScaffoldMessenger.of(ctx).showSnackBar(const SnackBar(content: Text('وصلت للحد الأقصى: 10 إعلانات VIP في هذا القسم')));
+        return;
+      }
+    }
+
     final days = (d['days'] ?? 7) as int;
     final exp = Timestamp.fromDate(DateTime.now().add(Duration(days: days)));
-    await FirebaseFirestore.instance.collection('listings').doc(d['listingId']).update({
+    await listingRef.update({
       'isVip': true,
       'vipPackage': d['packageId'],
       'vipExpiresAt': exp,
