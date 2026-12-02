@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../services/language_service.dart';
@@ -225,6 +226,13 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
                 children: [
                   Row(
                     children: [
+                      if (showroom['isVip'] == true && showroom['vipExpiresAt'] is Timestamp && (showroom['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
+                        Container(
+                          margin: const EdgeInsets.only(left: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                          decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(4)),
+                          child: const Text('VIP', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                        ),
                       const Icon(Icons.verified,
                           color: AppColors.accent, size: 16),
                       const SizedBox(width: 4),

@@ -100,7 +100,7 @@ class ShowroomService {
         return tb.compareTo(ta);
       });
 
-      return docs.map((d) {
+      final result = docs.map((d) {
         final x = d.data();
         return {
           'id': d.id,
@@ -109,8 +109,23 @@ class ShowroomService {
           'location': (x['location'] ?? '').toString(),
           'phone': (x['phone'] ?? '').toString(),
           'logo': (x['logo'] ?? '').toString(),
+          'isVip': (x['isVip'] ?? false) as bool,
+          'vipExpiresAt': x['vipExpiresAt'],
         };
-      }).toList()..shuffle();
+      }).toList();
+      final now = DateTime.now();
+      result.sort((a, b) {
+        bool va(Map<String,dynamic> m) {
+          if (m['isVip'] != true) return false;
+          final e = m['vipExpiresAt'];
+          if (e is Timestamp) return e.toDate().isAfter(now);
+          return false;
+        }
+        final isA = va(a); final isB = va(b);
+        if (isA != isB) return isA ? -1 : 1;
+        return 0;
+      });
+      return result;
     } catch (_) {
       return [];
     }
