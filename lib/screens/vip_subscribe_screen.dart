@@ -17,6 +17,39 @@ class _VipSubscribeScreenState extends State<VipSubscribeScreen> {
   Future<void> _submit() async {
     if (_selected == null) return;
     setState(() => _sending = true);
+
+    final listingId = widget.listing['id'];
+
+    // 1. إذا الإعلان VIP نشط ديجا
+    final isVip = widget.listing['isVip'] == true;
+    final exp = widget.listing['vipExpiresAt'];
+    if (isVip && exp is Timestamp && exp.toDate().isAfter(DateTime.now())) {
+      if (mounted) {
+        setState(() => _sending = false);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('هذا الإعلان VIP نشط بالفعل'),
+          backgroundColor: Colors.orange,
+        ));
+      }
+      return;
+    }
+
+    // 2. إذا عندو طلب pending
+    final pending = await FirebaseFirestore.instance.collection('vip_requests')
+        .where('listingId', isEqualTo: listingId)
+        .where('status', isEqualTo: 'pending')
+        .get();
+    if (pending.docs.isNotEmpty) {
+      if (mounted) {
+        setState(() => _sending = false);
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('عندك طلب في الانتظار، انتظر الموافقة'),
+          backgroundColor: Colors.orange,
+        ));
+      }
+      return;
+    }
+
     final pack = await FirebaseFirestore.instance.collection('vip_packages').doc(_selected).get();
     final pd = pack.data()!;
     await FirebaseFirestore.instance.collection('vip_requests').add({
