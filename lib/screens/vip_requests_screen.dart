@@ -8,7 +8,26 @@ class VipRequestsScreen extends StatelessWidget {
 
   Future<void> _approve(BuildContext ctx, DocumentSnapshot req) async {
     final d = req.data() as Map<String, dynamic>;
+    final type = (d['type'] ?? 'listing').toString();
     final listingId = d['listingId'];
+    final days = (d['days'] ?? 7) as int;
+    final exp = Timestamp.fromDate(DateTime.now().add(Duration(days: days)));
+
+    // إذا كان الطلب تاع معرض
+    if (type == 'showroom') {
+      final sRef = FirebaseFirestore.instance.collection('showrooms').doc(listingId);
+      final sSnap = await sRef.get();
+      if (!sSnap.exists) return;
+      await sRef.update({
+        'isVip': true,
+        'vipPackage': d['packageId'],
+        'vipExpiresAt': exp,
+      });
+      await req.reference.update({'status': 'approved', 'approvedAt': FieldValue.serverTimestamp()});
+      return;
+    }
+
+    // إذا كان الطلب تاع إعلان (نفس المنطق القديم)
     final listingRef = FirebaseFirestore.instance.collection('listings').doc(listingId);
     final listingSnap = await listingRef.get();
     if (!listingSnap.exists) return;
@@ -31,8 +50,6 @@ class VipRequestsScreen extends StatelessWidget {
       }
     }
 
-    final days = (d['days'] ?? 7) as int;
-    final exp = Timestamp.fromDate(DateTime.now().add(Duration(days: days)));
     await listingRef.update({
       'isVip': true,
       'vipPackage': d['packageId'],
