@@ -24,13 +24,18 @@ class FirestoreNotificationService {
     final readIds = (userSnap.data()?['readNotifIds'] as List?)?.cast<String>() ?? [];
 
     final list = <Map<String, dynamic>>[];
+    final sevenDaysAgo = DateTime.now().subtract(const Duration(days: 7));
     for (final doc in personal.docs) {
       final data = doc.data();
+      final ts = data['createdAt'] as Timestamp?;
+      if (ts != null && ts.toDate().isBefore(sevenDaysAgo)) continue;
       data['id'] = doc.id;
       list.add(data);
     }
     for (final doc in all.docs) {
       final data = doc.data();
+      final ts = data['createdAt'] as Timestamp?;
+      if (ts != null && ts.toDate().isBefore(sevenDaysAgo)) continue;
       data['id'] = doc.id;
       data['isRead'] = readIds.contains(doc.id);
       list.add(data);

@@ -188,10 +188,17 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
       for (final c in comments.docs) {
         await c.reference.delete();
       }
-      await FirebaseFirestore.instance
-          .collection('listings')
-          .doc(id)
-          .delete();
+
+          final docRef = FirebaseFirestore.instance.collection('listings').doc(id);
+          final docSnap = await docRef.get();
+          if (docSnap.exists) {
+            await FirebaseFirestore.instance.collection('trash_listings').doc(id).set({
+              ...docSnap.data()!,
+              'deletedAt': FieldValue.serverTimestamp(),
+              'expiresAt': Timestamp.fromDate(DateTime.now().add(const Duration(days: 7))),
+            });
+            await docRef.delete();
+          }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(LanguageService.tr('ad_deleted'))),
