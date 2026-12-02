@@ -4,6 +4,7 @@ import '../services/language_service.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 import '../main.dart';
+import 'vip_showroom_subscribe_screen.dart';
 import '../widgets/ad_banner.dart';
 import '../services/showroom_service.dart';
 import '../services/auth_service.dart';
@@ -110,6 +111,18 @@ class _ShowroomDetailScreenState extends State<ShowroomDetailScreen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
+            actions: [
+              if (AuthService.currentUser?.uid == (widget.showroom['userId'] ?? '').toString())
+                IconButton(
+                  icon: const Icon(Icons.star, color: Colors.amber),
+                  tooltip: 'ترقية VIP',
+                  onPressed: () {
+                    Navigator.push(context, MaterialPageRoute(
+                      builder: (_) => VipShowroomSubscribeScreen(showroom: widget.showroom),
+                    ));
+                  },
+                ),
+            ],
         ),
         body: Column(
           children: [
