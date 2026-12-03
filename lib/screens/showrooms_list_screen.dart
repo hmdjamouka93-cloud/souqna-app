@@ -83,7 +83,7 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
             IconButton(
               icon: const Icon(Icons.add_business_outlined,
                   color: AppColors.accent),
-              onPressed: _openCreateShowroom,
+              onPressed: _myShowroom == null ? _openCreateShowroom : () => _openShowroom(_myShowroom!),
             ),
           ],
         ),
