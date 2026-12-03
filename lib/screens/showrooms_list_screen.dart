@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../services/language_service.dart';
 
 import '../main.dart';
+import '../services/auth_service.dart';
 import '../widgets/ad_banner.dart';
 import '../services/showroom_service.dart';
 import '../services/auth_gate.dart';
@@ -31,6 +32,16 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
   Future<void> _load() async {
     setState(() => _loading = true);
     final list = await ShowroomService.getAllShowrooms();
+    final uid = AuthService.currentUser?.uid?.trim();
+    if (uid != null && uid.isNotEmpty) {
+      final mine = list.where((s) => (s['userId'] ?? '').toString().trim() == uid).toList();
+      _myShowroom = mine.isNotEmpty ? mine.first : null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('UID: $uid | معارضك: ${mine.length}'), duration: const Duration(seconds: 5)));
+      });
+    } else {
+      _myShowroom = null;
+    }
     if (!mounted) return;
     setState(() {
       _items = list;
