@@ -20,6 +20,7 @@ class ShowroomsListScreen extends StatefulWidget {
 class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
   bool _loading = true;
   List<Map<String, dynamic>> _items = [];
+  Map<String, dynamic>? _myShowroom;
 
   @override
   void initState() {
@@ -109,7 +110,7 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
             const SizedBox(height: 12),
           // بانر "أنت صاحب معرض؟"
           GestureDetector(
-            onTap: _openCreateShowroom,
+            onTap: _myShowroom != null ? () => _openShowroom(_myShowroom!) : _openCreateShowroom,
             child: Container(
               padding: const EdgeInsets.all(16),
               margin: const EdgeInsets.only(bottom: 12),
@@ -137,13 +138,13 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(LanguageService.trCategory('أنت صاحب معرض؟'),
+                        Text(_myShowroom != null ? LanguageService.trCategory('معرضي') : LanguageService.trCategory('أنت صاحب معرض؟'),
                             style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold)),
                         SizedBox(height: 3),
-                        Text(LanguageService.trCategory('أنشئ معرضك واعرض سياراتك'),
+                        Text(_myShowroom != null ? (_myShowroom!['name'] ?? '') : LanguageService.trCategory('أنشئ معرضك واعرض سياراتك'),
                             style: TextStyle(
                                 color: AppColors.textPrimary, fontSize: 12)),
                       ],
