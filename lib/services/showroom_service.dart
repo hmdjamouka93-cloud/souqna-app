@@ -104,7 +104,7 @@ class ShowroomService {
         final x = d.data();
         return {
           'id': d.id,
-          'userId': (x['userId'] ?? '').toString(),
+          'userId': (x['userId'] ?? '').toString().trim(),
           'name': (x['name'] ?? '').toString(),
           'location': (x['location'] ?? '').toString(),
           'phone': (x['phone'] ?? '').toString(),
@@ -159,7 +159,7 @@ class ShowroomService {
           'location': (x['location'] ?? '').toString(),
           'description': (x['description'] ?? '').toString(),
           'images': (x['images'] as List?)?.cast<String>() ?? <String>[],
-          'userId': (x['userId'] ?? '').toString(),
+          'userId': (x['userId'] ?? '').toString().trim(),
           'commentsCount': (x['commentsCount'] ?? 0) as int,
           'views': (x['views'] ?? 0) as int,
           'storeName': (x['storeName'] ?? '').toString(),
