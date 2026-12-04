@@ -18,6 +18,7 @@ import '../services/product_service.dart';
 import 'create_product_screen.dart';
 import 'product_detail_screen.dart';
 import 'orders_screen.dart';
+import 'vip_showroom_subscribe_screen.dart';
 
 class StoreDetailScreen extends StatefulWidget {
   final Map<String, dynamic> store;
@@ -33,11 +34,13 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
   double _avgRating = 0.0;
   int _ratingCount = 0;
   int _myRating = 0;
+  bool _vipEnabled = false;
 
   @override
   void initState() {
     super.initState();
     _loadProducts();
+    FirebaseFirestore.instance.collection('app_settings').doc('vip').get().then((s){ if (mounted) setState(() => _vipEnabled = (s.data()?['enabled'] ?? false) == true); });
     _loadRating();
   }
 
@@ -303,6 +306,7 @@ class _StoreDetailScreenState extends State<StoreDetailScreen> {
                       );
                     },
                   ),
+                  if (_vipEnabled) IconButton(icon: const Text('VIP', style: TextStyle(color: Colors.amber, fontSize: 13, fontWeight: FontWeight.bold)), tooltip: 'ترقية VIP', onPressed: () { Navigator.push(context, MaterialPageRoute(builder: (_) => VipShowroomSubscribeScreen(showroom: widget.store, type: 'store'))); }),
                   IconButton(
                     icon:  Icon(Icons.edit_outlined,
                         color: AppColors.textPrimary, size: 22),

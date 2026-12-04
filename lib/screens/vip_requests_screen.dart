@@ -27,7 +27,9 @@ class VipRequestsScreen extends StatelessWidget {
       return;
     }
 
-    // إذا كان الطلب تاع إعلان (نفس المنطق القديم)
+    if (type == 'store') { final stRef = FirebaseFirestore.instance.collection('stores').doc(listingId); final stSnap = await stRef.get(); if (!stSnap.exists) return; await stRef.update({'isVip': true, 'vipPackage': d['packageId'], 'vipExpiresAt': exp}); await req.reference.update({'status': 'approved', 'approvedAt': FieldValue.serverTimestamp()}); return; }
+
+// إذا كان الطلب تاع إعلان
     final listingRef = FirebaseFirestore.instance.collection('listings').doc(listingId);
     final listingSnap = await listingRef.get();
     if (!listingSnap.exists) return;

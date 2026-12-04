@@ -5,7 +5,8 @@ import '../services/language_service.dart';
 
 class VipShowroomSubscribeScreen extends StatefulWidget {
   final Map<String, dynamic> showroom;
-  const VipShowroomSubscribeScreen({super.key, required this.showroom});
+  const VipShowroomSubscribeScreen({super.key, required this.showroom, this.type = 'showroom'});
+  final String type;
   @override
   State<VipShowroomSubscribeScreen> createState() => _VipShowroomSubscribeScreenState();
 }
@@ -56,7 +57,7 @@ class _VipShowroomSubscribeScreenState extends State<VipShowroomSubscribeScreen>
       'userId': widget.showroom['userId'],
       'listingId': showroomId,
       'listingTitle': widget.showroom['name'],
-      'type': 'showroom', // باش نفرقو بينو وبين الإعلان
+      'type': widget.type,
       'packageId': _selected,
       'days': pd['days'],
       'price': pd['price'],

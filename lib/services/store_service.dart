@@ -137,13 +137,13 @@ class StoreService {
       final snap = await _db
           .collection('stores')
           .where('categoryName', isEqualTo: categoryName)
-            .get();
-      return snap.docs.where((d) {
-        final dd = d.data();
-        return dd['isDeleted'] != true;
-      }).map((d) {
+          .get();
+      final now = DateTime.now();
+      final list = snap.docs
+          .where((d) => d.data()['isDeleted'] != true)
+          .map((d) {
         final x = d.data();
-        return {
+        return <String, dynamic>{
           'id': d.id,
           'userId': (x['userId'] ?? '').toString(),
           'name': (x['name'] ?? '').toString(),
@@ -153,13 +153,31 @@ class StoreService {
           'phone': (x['phone'] ?? '').toString(),
           'wilaya': (x['wilaya'] ?? '').toString(),
           'daira': (x['daira'] ?? '').toString(),
-            'categoryName': (x['categoryName'] ?? '').toString(),
+          'categoryName': (x['categoryName'] ?? '').toString(),
+          'isVip': x['isVip'] == true,
+          'vipExpiresAt': x['vipExpiresAt'],
         };
-      }).toList()..shuffle();
+      }).toList();
+
+      bool isActiveVip(Map<String, dynamic> m) {
+        final v = m['vipExpiresAt'];
+        return m['isVip'] == true && v is Timestamp && v.toDate().isAfter(now);
+      }
+
+      list.sort((a, b) {
+        final av = isActiveVip(a);
+        final bv = isActiveVip(b);
+        if (av && !bv) return -1;
+        if (!av && bv) return 1;
+        return 0;
+      });
+
+      return list;
     } catch (_) {
       return [];
     }
   }
+
 
   /// يجيب متجر بـ ID
   static Future<Map<String, dynamic>?> getStoreById(String id) async {

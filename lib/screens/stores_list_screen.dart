@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import '../services/location_service.dart';
 import '../services/language_service.dart';
@@ -280,6 +281,13 @@ class _StoresListScreenState extends State<StoresListScreen> {
                                   fontWeight: FontWeight.bold),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis),
+                          if (store['isVip'] == true && store['vipExpiresAt'] is Timestamp && (store['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
+                            Container(
+                              margin: const EdgeInsets.only(bottom: 4),
+                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(4)),
+                              child: const Text('VIP', style: TextStyle(color: Colors.black, fontSize: 10, fontWeight: FontWeight.bold)),
+                            ),
                           if (bio.isNotEmpty)
                             Text(bio,
                                 style:  TextStyle(
