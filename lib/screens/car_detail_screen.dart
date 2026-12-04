@@ -246,7 +246,7 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
             onPressed: _editListing,
           ),
                   if (_vipEnabled) IconButton(
-                    icon: const Icon(Icons.star, color: Colors.amber, size: 22),
+                    icon: const Text('VIP', style: TextStyle(color: Colors.amber, fontSize: 16, fontWeight: FontWeight.bold)),
                     tooltip: "ترقية VIP",
                     onPressed: () {
                       Navigator.push(context, MaterialPageRoute(builder: (_) => VipSubscribeScreen(listing: widget.ad)));

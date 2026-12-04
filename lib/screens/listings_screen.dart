@@ -542,9 +542,7 @@ class _ListingsScreenState extends State<ListingsScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(color: Colors.amber, borderRadius: BorderRadius.circular(6)),
                       child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                        Icon(Icons.star, color: Colors.white, size: 10),
-                        SizedBox(width: 2),
-                        Text('VIP', style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold)),
+                        Text('VIP', style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 0.5)),
                       ]),
                     ),
                   ),

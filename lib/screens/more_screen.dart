@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import '../services/language_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:in_app_review/in_app_review.dart';
@@ -10,6 +11,7 @@ import '../services/theme_service.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
 import 'about_screen.dart';
+import 'vip_plans_screen.dart';
 import 'my_ads_screen.dart';
 import 'favorites_screen.dart';
 import 'post_ad_chooser_screen.dart';
@@ -23,10 +25,14 @@ class MoreScreen extends StatefulWidget {
 }
 
 class _MoreScreenState extends State<MoreScreen> {
+  bool _vipEnabled = false;
   @override
   void initState() {
     super.initState();
     ThemeService.isDarkMode.addListener(_onThemeChanged);
+    FirebaseFirestore.instance.collection('app_settings').doc('vip').get().then((snap) {
+      if (mounted) setState(() => _vipEnabled = (snap.data()?['enabled'] ?? false) == true);
+    });
   }
 
   void _onThemeChanged() {
@@ -79,7 +85,9 @@ class _MoreScreenState extends State<MoreScreen> {
                   const SizedBox(height: 10),
                   _buildSettingsList(context),
                   const SizedBox(height: 24),
-                  _rateCard(context),
+                  if (_vipEnabled) _buildVipCard(context),
+                          if (_vipEnabled) const SizedBox(height: 12),
+                          _rateCard(context),
                   if (logged) ...[
                     const SizedBox(height: 24),
                     _logoutButton(context),
@@ -421,6 +429,38 @@ _GridItem(LanguageService.tr('theme_mode'), Icons.brightness_6_outlined, const C
   }
 
   // ============ قيّم سوقنا (ذهبي) ============
+
+  Widget _buildVipCard(BuildContext context) {
+    return InkWell(
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VipPlansScreen())),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(colors: [Color(0xFFD4AF37), Color(0xFFFFDF00)], begin: Alignment.topRight, end: Alignment.bottomLeft),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [BoxShadow(color: Colors.amber.withOpacity(0.3), blurRadius: 8, offset: const Offset(0, 4))],
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.workspace_premium, color: Colors.white, size: 40),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text('اشتراك VIP', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                  SizedBox(height: 4),
+                  Text('رقّي إعلاناتك أو معرضك ليتصدر القائمة', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
+              ),
+            ),
+            const Icon(Icons.arrow_forward_ios, color: Colors.white, size: 16),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _rateCard(BuildContext context) {
     return Material(
       color: Colors.transparent,
