@@ -120,7 +120,7 @@ class _ShowroomDetailScreenState extends State<ShowroomDetailScreen> {
             actions: [
               if (_vipEnabled && AuthService.currentUser?.uid == (widget.showroom['userId'] ?? '').toString())
                 IconButton(
-                  icon: const Icon(Icons.star, color: Colors.amber),
+                  icon: const Text("VIP", style: TextStyle(color: Colors.amber, fontWeight: FontWeight.bold, fontSize: 13)),
                   tooltip: 'ترقية VIP',
                   onPressed: () {
                     Navigator.push(context, MaterialPageRoute(

@@ -471,14 +471,14 @@ _GridItem(LanguageService.tr('theme_mode'), Icons.brightness_6_outlined, const C
           padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFFB8860B), Color(0xFFE0A93B)],
+              colors: [Color(0xFFA0285A), Color(0xFF6E1A3D)],
               begin: Alignment.centerRight,
               end: Alignment.centerLeft,
             ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFE0A93B).withValues(alpha: 0.25),
+                color: const Color(0xFFA0285A).withValues(alpha: 0.25),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
