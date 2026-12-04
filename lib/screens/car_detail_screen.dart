@@ -335,7 +335,7 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
                 const Icon(Icons.star, color: Colors.white, size: 14),
                 const SizedBox(width: 4),
                 Text(
-                  'VIP — باقي ' + (widget.ad['vipExpiresAt'] as Timestamp).toDate().difference(DateTime.now()).inDays.toString() + ' أيام',
+                  (AuthService.currentUser?.uid == (widget.ad['userId'] ?? '').toString() || AuthService.currentUser?.email == 'hmd.jamouka93@gmail.com') ? ('VIP — باقي ' + (widget.ad['vipExpiresAt'] as Timestamp).toDate().difference(DateTime.now()).inDays.toString() + ' أيام') : 'VIP',
                   style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
                 ),
               ]),
