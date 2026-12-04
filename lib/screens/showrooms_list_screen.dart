@@ -36,9 +36,6 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
     if (uid != null && uid.isNotEmpty) {
       final mine = list.where((s) => (s['userId'] ?? '').toString().trim() == uid).toList();
       _myShowroom = mine.isNotEmpty ? mine.first : null;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('UID: $uid | معارضك: ${mine.length}'), duration: const Duration(seconds: 5)));
-      });
     } else {
       _myShowroom = null;
     }
