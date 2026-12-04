@@ -178,7 +178,7 @@ class _AddListingScreenState extends State<AddListingScreen> {
           'commentsCount': 0,
           'likes': 0,
           'storeName': finalStoreName,
-          'isPro': proTypes.isNotEmpty,
+          'isPro': userData?['isProAccount'] == true,
           'proTypes': proTypes,
         });
 
