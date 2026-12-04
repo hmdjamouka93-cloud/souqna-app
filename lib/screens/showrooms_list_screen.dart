@@ -22,6 +22,7 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
   bool _loading = true;
   List<Map<String, dynamic>> _items = [];
   Map<String, dynamic>? _myShowroom;
+  bool _vipEnabled = false;
 
   @override
   void initState() {
@@ -31,7 +32,7 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final list = await ShowroomService.getAllShowrooms();
+    final list = await ShowroomService.getAllShowrooms(enableVip: _vipEnabled);
     final uid = AuthService.currentUser?.uid?.trim();
     if (uid != null && uid.isNotEmpty) {
       final mine = list.where((s) => (s['userId'] ?? '').toString().trim() == uid).toList();
@@ -235,7 +236,7 @@ class _ShowroomsListScreenState extends State<ShowroomsListScreen> {
                 children: [
                   Row(
                     children: [
-                      if (showroom['isVip'] == true && showroom['vipExpiresAt'] is Timestamp && (showroom['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
+                      if (_vipEnabled && showroom['isVip'] == true && showroom['vipExpiresAt'] is Timestamp && (showroom['vipExpiresAt'] as Timestamp).toDate().isAfter(DateTime.now()))
                         Container(
                           margin: const EdgeInsets.only(left: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),

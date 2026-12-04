@@ -83,7 +83,7 @@ class ShowroomService {
   }
 
   /// يجيب كل المعارض (للجمهور)
-  static Future<List<Map<String, dynamic>>> getAllShowrooms({String type = 'showroom'}) async {
+  static Future<List<Map<String, dynamic>>> getAllShowrooms({String type = 'showroom', bool enableVip = true}) async {
     try {
       final snap = await _db
           .collection('showrooms')
@@ -114,7 +114,7 @@ class ShowroomService {
         };
       }).toList();
       final now = DateTime.now();
-      result.sort((a, b) {
+      if (enableVip) result.sort((a, b) {
         bool va(Map<String,dynamic> m) {
           if (m['isVip'] != true) return false;
           final e = m['vipExpiresAt'];

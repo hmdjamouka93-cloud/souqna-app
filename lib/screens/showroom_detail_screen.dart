@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../services/language_service.dart';
@@ -20,11 +21,16 @@ class ShowroomDetailScreen extends StatefulWidget {
 }
 
 class _ShowroomDetailScreenState extends State<ShowroomDetailScreen> {
+  bool _vipEnabled = false;
   bool _loading = true;
   List<Map<String, dynamic>> _listings = [];
 
   @override
   void initState() {
+    super.initState();
+    FirebaseFirestore.instance.collection('app_settings').doc('vip').get().then((s){
+      if (mounted) setState(() => _vipEnabled = (s.data()?['enabled'] ?? false) == true);
+    });
     super.initState();
     _load();
   }
@@ -112,7 +118,7 @@ class _ShowroomDetailScreenState extends State<ShowroomDetailScreen> {
             overflow: TextOverflow.ellipsis,
           ),
             actions: [
-              if (AuthService.currentUser?.uid == (widget.showroom['userId'] ?? '').toString())
+              if (_vipEnabled && AuthService.currentUser?.uid == (widget.showroom['userId'] ?? '').toString())
                 IconButton(
                   icon: const Icon(Icons.star, color: Colors.amber),
                   tooltip: 'ترقية VIP',

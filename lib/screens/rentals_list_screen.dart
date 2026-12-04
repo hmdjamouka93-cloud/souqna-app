@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import '../services/language_service.dart';
@@ -21,6 +22,7 @@ class _RentalsListScreenState extends State<RentalsListScreen> {
   bool _loading = true;
   List<Map<String, dynamic>> _items = [];
   Map<String, dynamic>? _myShowroom;
+  bool _vipEnabled = false;
 
   @override
   void initState() {
@@ -30,7 +32,10 @@ class _RentalsListScreenState extends State<RentalsListScreen> {
 
   Future<void> _load() async {
     setState(() => _loading = true);
-    final list = await ShowroomService.getAllShowrooms(type: 'rental');
+    FirebaseFirestore.instance.collection('app_settings').doc('vip').get().then((s){ if (mounted) setState(() => _vipEnabled = (s.data()?['enabled'] ?? false) == true); });
+    final vipSnap = await FirebaseFirestore.instance.collection('app_settings').doc('vip').get();
+    _vipEnabled = (vipSnap.data()?['enabled'] ?? false) == true;
+    final list = await ShowroomService.getAllShowrooms(type: 'rental', enableVip: _vipEnabled);
     final uid = AuthService.currentUser?.uid?.trim();
     if (uid != null && uid.isNotEmpty) {
       final mine = list.where((s) => (s['userId'] ?? '').toString().trim() == uid).toList();
