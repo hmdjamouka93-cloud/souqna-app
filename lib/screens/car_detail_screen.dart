@@ -641,16 +641,15 @@ class _CarDetailScreenState extends State<CarDetailScreen> {
     if (id.isEmpty) return;
 
     final newLiked = !_isLiked;
-    final newLikes = _likes + (newLiked ? 1 : -1);
     setState(() {
       _isLiked = newLiked;
-      _likes = newLikes < 0 ? 0 : newLikes;
+      _likes = newLiked ? _likes + 1 : (_likes > 0 ? _likes - 1 : 0);
     });
     try {
       await FirebaseFirestore.instance
           .collection('listings')
           .doc(id)
-          .update({'likes': _likes});
+          .update({'likes': FieldValue.increment(newLiked ? 1 : -1)});
     } catch (_) {}
   }
 

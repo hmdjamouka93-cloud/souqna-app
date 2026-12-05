@@ -11,6 +11,7 @@ import '../services/theme_service.dart';
 import 'login_screen.dart';
 import 'profile_screen.dart';
 import 'about_screen.dart';
+import 'privacy_policy_screen.dart';
 import 'vip_plans_screen.dart';
 import 'my_ads_screen.dart';
 import 'favorites_screen.dart';
@@ -387,10 +388,13 @@ _GridItem(LanguageService.tr('theme_mode'), Icons.brightness_6_outlined, const C
         );
       }),
       _ListItem(LanguageService.tr('privacy_policy'), Icons.description_outlined, () {
-        launchUrl(
-          Uri.parse('https://souqna.app/privacy'),
-          mode: LaunchMode.externalApplication,
-        );
+        Navigator.push(context, MaterialPageRoute(builder: (_) => const PrivacyPolicyScreen()));
+      }),
+      _ListItem(LanguageService.trCategory('تواصل معنا'), Icons.email_outlined, () async {
+        final uri = Uri.parse('mailto:contact@souqna.dz?subject=مساعدة%20سوقنا');
+        if (await canLaunchUrl(uri)) {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        }
       }),
     ];
 
