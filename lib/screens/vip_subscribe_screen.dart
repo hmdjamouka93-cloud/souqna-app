@@ -60,6 +60,7 @@ class _VipSubscribeScreenState extends State<VipSubscribeScreen> {
       'days': pd['days'],
       'price': pd['price'],
       'label': pd['label'],
+        'type': 'listing',
       'status': 'pending',
       'createdAt': FieldValue.serverTimestamp(),
     });
