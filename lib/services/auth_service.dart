@@ -118,4 +118,69 @@ class AuthService {
         .get();
     return snap.docs.length;
   }
+
+
+  /// يحذف حساب المستخدم الحالي وجميع بياناته
+  static Future<void> deleteAccount() async {
+    final user = _auth.currentUser;
+    if (user == null) throw Exception('لا يوجد مستخدم مسجل');
+    final uid = user.uid;
+
+    // 1. حذف الإعلانات
+    try {
+      final ls = await _db.collection('listings').where('userId', isEqualTo: uid).get();
+      for (final d in ls.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_LISTINGS_ERR: $e'); }
+
+    // 2. حذف المتاجر
+    try {
+      final ss = await _db.collection('stores').where('userId', isEqualTo: uid).get();
+      for (final d in ss.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_STORES_ERR: $e'); }
+
+    // 3. حذف المعارض
+    try {
+      final sm = await _db.collection('showrooms').where('userId', isEqualTo: uid).get();
+      for (final d in sm.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_SHOWROOMS_ERR: $e'); }
+
+    // 4. حذف المفضلة
+    try {
+      final fv = await _db.collection('favorites').where('userId', isEqualTo: uid).get();
+      for (final d in fv.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_FAVS_ERR: $e'); }
+
+    // 5. حذف الإعجابات
+    try {
+      final pl = await _db.collection('product_likes').where('userId', isEqualTo: uid).get();
+      for (final d in pl.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_LIKES_ERR: $e'); }
+
+    // 6. حذف التقييمات
+    try {
+      final rt = await _db.collection('ratings').where('userId', isEqualTo: uid).get();
+      for (final d in rt.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_RATINGS_ERR: $e'); }
+
+    // 7. حذف التعليقات
+    try {
+      final cm = await _db.collection('comments').where('userId', isEqualTo: uid).get();
+      for (final d in cm.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_COMMENTS_ERR: $e'); }
+
+    // 8. حذف البلاغات
+    try {
+      final rp = await _db.collection('reports').where('userId', isEqualTo: uid).get();
+      for (final d in rp.docs) { await d.reference.delete(); }
+    } catch (e) { print('DELETE_REPORTS_ERR: $e'); }
+
+    // 9. حذف وثيقة المستخدم
+    try {
+      await _db.collection('users').doc(uid).delete();
+    } catch (e) { print('DELETE_USER_DOC_ERR: $e'); }
+
+    // 10. حذف حساب Auth (لازم يكون آخر شي)
+    await user.delete();
+  }
+
 }
