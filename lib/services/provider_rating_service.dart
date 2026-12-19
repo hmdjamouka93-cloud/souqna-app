@@ -11,20 +11,17 @@ class ProviderRatingService {
     final user = AuthService.currentUser;
     if (user == null) return false;
     try {
-      final existing = await _db
-          .collection('provider_ratings')
-          .where('providerId', isEqualTo: providerId)
-          .where('userId', isEqualTo: user.uid)
-          .limit(1)
-          .get();
+      final ratingId = '${providerId}_${user.uid}';
+      final ratingRef = _db.collection('provider_ratings').doc(ratingId);
+      final ratingDoc = await ratingRef.get();
 
-      if (existing.docs.isNotEmpty) {
-        await _db.collection('provider_ratings').doc(existing.docs.first.id).update({
+      if (ratingDoc.exists) {
+        await ratingRef.update({
           'stars': stars,
           'createdAt': FieldValue.serverTimestamp(),
         });
       } else {
-        await _db.collection('provider_ratings').add({
+        await ratingRef.set({
           'providerId': providerId,
           'userId': user.uid,
           'stars': stars,

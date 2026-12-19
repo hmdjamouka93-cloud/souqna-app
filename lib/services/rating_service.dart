@@ -12,26 +12,17 @@ class RatingService {
     final user = AuthService.currentUser;
     if (user == null) return false;
     try {
-      // نشوفو إذا عندو تقييم قبل
-      final existing = await _db
-          .collection('ratings')
-          .where('storeId', isEqualTo: storeId)
-          .where('userId', isEqualTo: user.uid)
-          .limit(1)
-          .get();
+      final ratingId = '${storeId}_${user.uid}';
+      final ratingRef = _db.collection('ratings').doc(ratingId);
+      final ratingDoc = await ratingRef.get();
 
-      if (existing.docs.isNotEmpty) {
-        // نحدثو
-        await _db
-            .collection('ratings')
-            .doc(existing.docs.first.id)
-            .update({
+      if (ratingDoc.exists) {
+        await ratingRef.update({
           'stars': stars,
           'createdAt': FieldValue.serverTimestamp(),
         });
       } else {
-        // نزيدو جديد
-        await _db.collection('ratings').add({
+        await ratingRef.set({
           'storeId': storeId,
           'userId': user.uid,
           'stars': stars,

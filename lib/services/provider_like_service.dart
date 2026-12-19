@@ -48,27 +48,23 @@ class ProviderLikeService {
     if (user == null) return false;
 
     try {
-      final snap = await _db
-          .collection('provider_likes')
-          .where('providerId', isEqualTo: providerId)
-          .where('userId', isEqualTo: user.uid)
-          .limit(1)
-          .get();
+      final likeId = '${providerId}_${user.uid}';
+      final likeRef = _db.collection('provider_likes').doc(likeId);
+      final likeDoc = await likeRef.get();
 
-      if (snap.docs.isNotEmpty) {
-        final doc = snap.docs.first;
-        final currentIsLike = doc.data()['isLike'] as bool? ?? false;
+      if (likeDoc.exists) {
+        final currentIsLike = likeDoc.data()?['isLike'] as bool? ?? false;
 
         if (currentIsLike == isLike) {
-          await doc.reference.delete();
+          await likeRef.delete();
         } else {
-          await doc.reference.update({
+          await likeRef.update({
             'isLike': isLike,
             'createdAt': FieldValue.serverTimestamp(),
           });
         }
       } else {
-        await _db.collection('provider_likes').add({
+        await likeRef.set({
           'providerId': providerId,
           'userId': user.uid,
           'isLike': isLike,

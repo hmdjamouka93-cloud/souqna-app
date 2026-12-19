@@ -50,30 +50,23 @@ class ProductLikeService {
     if (user == null) return false;
 
     try {
-      final snap = await _db
-          .collection('product_likes')
-          .where('productId', isEqualTo: productId)
-          .where('userId', isEqualTo: user.uid)
-          .limit(1)
-          .get();
+      final likeId = '${productId}_${user.uid}';
+      final likeRef = _db.collection('product_likes').doc(likeId);
+      final likeDoc = await likeRef.get();
 
-      if (snap.docs.isNotEmpty) {
-        final doc = snap.docs.first;
-        final currentIsLike = doc.data()['isLike'] as bool? ?? false;
+      if (likeDoc.exists) {
+        final currentIsLike = likeDoc.data()?['isLike'] as bool? ?? false;
 
         if (currentIsLike == isLike) {
-          // نفس التفاعل -> حذف (إلغاء اللايك)
-          await doc.reference.delete();
+          await likeRef.delete();
         } else {
-          // تغيير التفاعل (من لايك لديسلايك أو العكس)
-          await doc.reference.update({
+          await likeRef.update({
             'isLike': isLike,
             'createdAt': FieldValue.serverTimestamp(),
           });
         }
       } else {
-        // تفاعل جديد
-        await _db.collection('product_likes').add({
+        await likeRef.set({
           'productId': productId,
           'userId': user.uid,
           'isLike': isLike,
